@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Факториальное выражение</title>
+</head>
+<body>
+
+       <center>
+        <a href="index.html">Начальная страница</a>  |
+        <a href="site_1.html">Комбинации</a>  |  
+        <a href="site_2.html">ABBA</a> | 
+        <a href="site_3.html">Биномиальные коэффициенты</a> | 
+        <a href="site_4.html">Треугольник Паскаля</a> |
+		<a href="site_5.html">Основные логические операторы</a>  |
+        <a href="site_6.html">Код Хэмминга</a>  |  
+        <a href="site_7.html">Калькулятор энтропии Шеннона</a> | 
+        <a href="site_8.html">Аппроксимация Шеннона</a> | 
+		<a href="site_9.html">Равновесие Нэша</a><br>
+		<a href="site_10.html">Handouts</a><br>
+        </center>
+
+    <h2>Вычисление ABBA: a! / (b! × c!)</h2>
+    
+    <p>
+        a = <input type="number" id="numA" value="5" min="0">
+    </p>
+    <p>
+        b = <input type="number" id="numB" value="2" min="0">
+    </p>
+    <p>
+        c = <input type="number" id="numC" value="1" min="0">
+    </p>
+    
+    <button onclick="calculate()">Вычислить</button>
+    
+    <hr>
+    
+    <div id="result"></div>
+
+    <script>
+        // Функция факториала
+        function factorial(n) {
+            if (n < 0) return null;
+            if (n === 0) return 1n;
+            let result = 1n;
+            for (let i = 2n; i <= BigInt(n); i++) {
+                result *= i;
+            }
+            return result;
+        }
+
+        // Функция расчёта и вывода
+        function calculate() {
+            const a = parseInt(document.getElementById('numA').value);
+            const b = parseInt(document.getElementById('numB').value);
+            const c = parseInt(document.getElementById('numC').value);
+            const resultDiv = document.getElementById('result');
+            
+            // Проверка ввода
+            if (isNaN(a) || isNaN(b) || isNaN(c) || a < 0 || b < 0 || c < 0) {
+                resultDiv.innerHTML = '<b style="color:red;">Ошибка: введите неотрицательные целые числа</b>';
+                return;
+            }
+            
+            // Вычисление факториалов
+            const factA = factorial(a);
+            const factB = factorial(b);
+            const factC = factorial(c);
+            
+            if (factA === null || factB === null || factC === null) {
+                resultDiv.innerHTML = '<b style="color:red;">Ошибка: факториал определён только для неотрицательных чисел</b>';
+                return;
+            }
+            
+            // Вычисление знаменателя
+            const denominator = factB * factC;
+            
+            // Проверка деления на ноль
+            if (denominator === 0n) {
+                resultDiv.innerHTML = '<b style="color:red;">Ошибка: деление на ноль</b>';
+                return;
+            }
+            
+            // Деление
+            const result = factA / denominator;
+            
+            // Проверка, что результат целый (для информативности)
+            const isInteger = (factA % denominator === 0n);
+            
+            // Вывод результатов
+            let output = '';
+            output += '<b>' + a + '! = ' + factA + '</b><br>';
+            output += '<b>' + b + '! = ' + factB + '</b><br>';
+            output += '<b>' + c + '! = ' + factC + '</b><br>';
+            output += '<b>' + b + '! × ' + c + '! = ' + denominator + '</b><br>';
+            output += '<hr>';
+            output += '<b style="font-size:20px;color:green;">' + a + '! / (' + b + '! × ' + c + '!) = ' + result + '</b>';
+            
+            if (!isInteger) {
+                output += '<br><span style="color:orange;">(результат нецелый, показана целая часть)</span>';
+            }
+            
+            resultDiv.innerHTML = output;
+        }
+    </script>
+</body>
+</html>

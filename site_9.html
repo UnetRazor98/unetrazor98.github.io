@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Равновесие Нэша</title>
+</head>
+<body>
+       <center>
+        <a href="index.html">Начальная страница</a>  |
+        <a href="site_1.html">Комбинации</a>  |  
+        <a href="site_2.html">ABBA</a> | 
+        <a href="site_3.html">Биномиальные коэффициенты</a> | 
+        <a href="site_4.html">Треугольник Паскаля</a> |
+		<a href="site_5.html">Основные логические операторы</a>  |
+        <a href="site_6.html">Код Хэмминга</a>  |  
+        <a href="site_7.html">Калькулятор энтропии Шеннона</a> | 
+        <a href="site_8.html">Аппроксимация Шеннона</a> | 
+		<a href="site_9.html">Равновесие Нэша</a><br>
+		<a href="site_10.html">Handouts</a><br>
+        </center>
+
+<h2>Равновесие Нэша</h2>
+
+<h3>Дилемма заключённого - Матрица выплат (годы тюрьмы):</h3>
+
+<table border="1" cellpadding="10">
+    <tr>
+        <th></th>
+        <th colspan="2">Заключённый A</th>
+    </tr>
+    <tr>
+        <th>Заключённый B</th>
+        <th>не признаётся</th>
+        <th>признаётся</th>
+    </tr>
+    <tr>
+        <th>не признаётся</th>
+        <td>-2 / -2</td>
+        <td>-9 / 0</td>
+    </tr>
+    <tr>
+        <th>признаётся</th>
+        <td>0 / -9</td>
+        <td><b>-5 / -5</b> (Равновесие Нэша)</td>
+    </tr>
+</table>
+
+<br>
+
+<h3>Выберите стратегии:</h3>
+
+<table border="1">
+    <tr>
+        <th></th>
+        <th>Игрок:</th>
+        <th>Решение:</th>
+    </tr>
+    <tr>
+        <th>A</th>
+        <td>
+            <select id="strategyA">
+                <option value="dont_confess">не признаётся</option>
+                <option value="confess">признаётся</option>
+            </select>
+        </td>
+        <td id="crimeA">не признаётся</td>
+    </tr>
+    <tr>
+        <th>B</th>
+        <td>
+            <select id="strategyB">
+                <option value="dont_confess">не признаётся</option>
+                <option value="confess">признаётся</option>
+            </select>
+        </td>
+        <td id="crimeB">не признаётся</td>
+    </tr>
+</table>
+
+<br>
+
+<button onclick="test()">Проверить</button>
+
+<h3>Результат:</h3>
+<p id="result"></p>
+
+<script>
+function test() {
+    var strategyA = document.getElementById('strategyA').value;
+    var strategyB = document.getElementById('strategyB').value;
+    
+    // Обновляем отображение выбора
+    document.getElementById('crimeA').innerText = strategyA === 'dont_confess' ? "не признаётся" : "признаётся";
+    document.getElementById('crimeB').innerText = strategyB === 'dont_confess' ? "не признаётся" : "признаётся";
+    
+    // Матрица выплат [годыA, годыB]
+    var payoffs = {
+        'dont_confess_dont_confess': [-2, -2],
+        'dont_confess_confess': [-9, 0],
+        'confess_dont_confess': [0, -9],
+        'confess_confess': [-5, -5]
+    };
+    
+    var key = strategyA + '_' + strategyB;
+    var result = payoffs[key];
+    var yearsA = result[0];
+    var yearsB = result[1];
+    
+    // Проверяем, является ли это равновесием Нэша
+    var isNashEquilibrium = true;
+    var explanation = '';
+    
+    // Проверяем для игрока A: выгодно ли ему поменять стратегию?
+    var alternativeA = strategyA === 'dont_confess' ? 'confess' : 'dont_confess';
+    var altKeyA = alternativeA + '_' + strategyB;
+    var altPayoffA = payoffs[altKeyA][0];
+    
+    if (altPayoffA > yearsA) {
+        isNashEquilibrium = false;
+        explanation += 'Игроку A выгодно изменить стратегию на "' + (alternativeA === 'dont_confess' ? "не признаётся" : "признаётся") + '" (получит ' + altPayoffA + ' вместо ' + yearsA + ').<br>';
+    }
+    
+    // Проверяем для игрока B: выгодно ли ему поменять стратегию?
+    var alternativeB = strategyB === 'dont_confess' ? 'confess' : 'dont_confess';
+    var altKeyB = strategyA + '_' + alternativeB;
+    var altPayoffB = payoffs[altKeyB][1];
+    
+    if (altPayoffB > yearsB) {
+        isNashEquilibrium = false;
+        explanation += 'Игроку B выгодно изменить стратегию на "' + (alternativeB === 'dont_confess' ? "не признаётся" : "признаётся") + '" (получит ' + altPayoffB + ' вместо ' + yearsB + ').<br>';
+    }
+    
+    // Вывод результата
+    var resultText = '<b>Выбор:</b> A = ' + (strategyA === 'dont_confess' ? "не признаётся" : "признаётся") + 
+                     ', B = ' + (strategyB === 'dont_confess' ? "не признаётся" : "признаётся") + '<br>';
+    resultText += '<b>Выплаты:</b> A получает ' + yearsA + ' лет, B получает ' + yearsB + ' лет<br><br>';
+    
+    if (isNashEquilibrium) {
+        resultText += '<b style="color: green;">✓ Это равновесие Нэша!</b><br>';
+        resultText += 'Ни одному игроку не выгодно менять стратегию в одностороннем порядке.';
+    } else {
+        resultText += '<b style="color: red;">✗ Это НЕ равновесие Нэша.</b><br>';
+        resultText += explanation;
+    }
+    
+    document.getElementById('result').innerHTML = resultText;
+}
+</script>
+
+</body>
+</html>

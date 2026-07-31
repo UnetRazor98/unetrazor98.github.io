@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Код Хэмминга</title>
+<style>
+  body { font-family: sans-serif; max-width: 1024px; margin: 40px auto; padding: 20px; }
+  h1 { font-size: 1.3em; }
+  .block { margin-bottom: 20px; }
+  label { display: block; margin-bottom: 4px; font-size: 0.9em; }
+  input { width: 100%; padding: 8px; font-family: monospace; font-size: 1.1em; box-sizing: border-box; }
+  button { width: 100%; padding: 8px; margin-top: 6px; cursor: pointer; }
+  .result { margin-top: 8px; padding: 8px; background: #f5f5f5; font-family: monospace; white-space: pre; display: none; }
+</style>
+</head>
+<body>
+
+       <center>
+        <a href="index.html">Начальная страница</a>  |
+        <a href="site_1.html">Комбинации</a>  |  
+        <a href="site_2.html">ABBA</a> | 
+        <a href="site_3.html">Биномиальные коэффициенты</a> | 
+        <a href="site_4.html">Треугольник Паскаля</a> |
+		<a href="site_5.html">Основные логические операторы</a>  |
+        <a href="site_6.html">Код Хэмминга</a>  |  
+        <a href="site_7.html">Калькулятор энтропии Шеннона</a> | 
+        <a href="site_8.html">Аппроксимация Шеннона</a> | 
+		<a href="site_9.html">Равновесие Нэша</a><br>
+		<a href="site_10.html">Handouts</a><br>
+        </center>
+
+<h1>Код Хэмминга (7, 4)</h1>
+
+<div class="block">
+  <label>4 бита (данные):</label>
+  <input type="text" id="dataInput" maxlength="4" placeholder="1011">
+  <button onclick="handleEncode()">Закодировать</button>
+  <div class="result" id="encodeResult"></div>
+</div>
+
+<div class="block">
+  <label>7 бит (слово):</label>
+  <input type="text" id="wordInput" maxlength="7" placeholder="0110011">
+  <button onclick="handleDecode()">Проверить и исправить (только одну ошибку!)</button>
+  <div class="result" id="decodeResult"></div>
+</div>
+
+<script>
+function encode(data) {
+  let [d1, d2, d3, d4] = data;
+  let p1 = (d1 + d2 + d4) % 2;
+  let p2 = (d1 + d3 + d4) % 2;
+  let p3 = (d2 + d3 + d4) % 2;
+  return [p1, p2, d1, p3, d2, d3, d4];
+}
+
+function decode(word) {
+  let [p1, p2, d1, p3, d2, d3, d4] = word;
+  let s1 = (p1 + d1 + d2 + d4) % 2;
+  let s2 = (p2 + d1 + d3 + d4) % 2;
+  let s3 = (p3 + d2 + d3 + d4) % 2;
+  let syndrome = (s3 << 2) | (s2 << 1) | s1;
+  
+  let corrected = [...word];
+  if (syndrome > 0) corrected[syndrome - 1] ^= 1;
+  
+  return {
+    syndrome,
+    errorPos: syndrome,
+    corrected,
+    data: [corrected[2], corrected[4], corrected[5], corrected[6]]
+  };
+}
+
+function handleEncode() {
+  const val = document.getElementById('dataInput').value.trim();
+  const out = document.getElementById('encodeResult');
+  out.style.display = 'block';
+  
+  if (!/^[01]{4}$/.test(val)) {
+    out.textContent = 'Ошибка: введите ровно 4 бита (0 или 1)';
+    return;
+  }
+  
+  const data = val.split('').map(Number);
+  out.textContent = 'Закодировано: ' + encode(data).join('');
+}
+
+function handleDecode() {
+  const val = document.getElementById('wordInput').value.trim();
+  const out = document.getElementById('decodeResult');
+  out.style.display = 'block';
+  
+  if (!/^[01]{7}$/.test(val)) {
+    out.textContent = 'Ошибка: введите ровно 7 бит (0 или 1)';
+    return;
+  }
+  
+  const word = val.split('').map(Number);
+  const r = decode(word);
+  let text = 'Синдром: ' + r.syndrome + '\n';
+  text += r.errorPos === 0 ? 'Ошибок нет\n' : 'Ошибка в бите №' + r.errorPos + '\n';
+  text += 'Исправлено: ' + r.corrected.join('') + '\n';
+  text += 'Данные:     ' + r.data.join('');
+  out.textContent = text;
+}
+</script>
+
+</body>
+</html>

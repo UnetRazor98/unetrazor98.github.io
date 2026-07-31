@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Логические операторы</title>
+</head>
+<body>
+
+       <center>
+        <a href="index.html">Начальная страница</a>  |
+        <a href="site_1.html">Комбинации</a>  |  
+        <a href="site_2.html">ABBA</a> | 
+        <a href="site_3.html">Биномиальные коэффициенты</a> | 
+        <a href="site_4.html">Треугольник Паскаля</a> |
+		<a href="site_5.html">Основные логические операторы</a>  |
+        <a href="site_6.html">Код Хэмминга</a>  |  
+        <a href="site_7.html">Калькулятор энтропии Шеннона</a> | 
+        <a href="site_8.html">Аппроксимация Шеннона</a> | 
+		<a href="site_9.html">Равновесие Нэша</a><br>
+		<a href="site_10.html">Handouts</a><br>
+        </center>
+
+    <h2>Логические операторы</h2>
+    
+    <p>
+        A = <input type="number" id="inputA" value="1" min="0" max="1" step="1">
+        (0 или 1)
+    </p>
+    <p>
+        B = <input type="number" id="inputB" value="0" min="0" max="1" step="1">
+        (0 или 1)
+    </p>
+    
+    <button onclick="calculate()">Вычислить</button>
+    
+    <hr>
+    
+    <div id="result"></div>
+
+    <script>
+        function calculate() {
+            const a = parseInt(document.getElementById('inputA').value);
+            const b = parseInt(document.getElementById('inputB').value);
+            const resultDiv = document.getElementById('result');
+            
+            // Проверка ввода
+            if (isNaN(a) || isNaN(b) || a < 0 || a > 1 || b < 0 || b > 1) {
+                resultDiv.innerHTML = '<b style="color:red;">Ошибка: введите 0 или 1</b>';
+                return;
+            }
+            
+            // Логические операции
+            const and = a && b;
+            const or = a || b;
+            const xor = (a || b) && !(a && b); // XOR: истина, если разные
+            
+            // Преобразуем boolean в число (0 или 1)
+            const andResult = and ? 1 : 0;
+            const orResult = or ? 1 : 0;
+            const xorResult = xor ? 1 : 0;
+            
+            // Таблица истинности для справки
+            let output = '';
+            output += '<b>Результаты:</b><br>';
+            output += 'A AND B = ' + andResult + ' (A=' + a + ', B=' + b + ')<br>';
+            output += 'A OR B  = ' + orResult + ' (A=' + a + ', B=' + b + ')<br>';
+            output += 'A XOR B = ' + xorResult + ' (A=' + a + ', B=' + b + ')<br>';
+            
+            output += '<br><b>Таблица истинности:</b><br>';
+            output += 'A B | AND OR XOR<br>';
+            output += '0 0 | 0   0  0  <br>';
+            output += '0 1 | 0   1  1  <br>';
+            output += '1 0 | 0   1  1  <br>';
+            output += '1 1 | 1   1  0  <br>';
+            
+            // Пояснение
+            output += '<br><b>Пояснение:</b><br>';
+            output += 'AND (И) - истина только если оба операнда истинны<br>';
+            output += 'OR  (ИЛИ) - истина если хотя бы один операнд истинен<br>';
+            output += 'XOR (исключающее ИЛИ) - истина если операнды разные';
+            
+            resultDiv.innerHTML = output;
+        }
+        
+        // Автоматический расчёт при загрузке
+        window.onload = function() {
+            calculate();
+        };
+        
+        // Расчёт при нажатии Enter
+        document.getElementById('inputA').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') calculate();
+        });
+        document.getElementById('inputB').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') calculate();
+        });
+    </script>
+</body>
+</html>

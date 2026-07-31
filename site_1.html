@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Комбинации</title>
+</head>
+<body>
+
+       <center>
+        <a href="index.html">Начальная страница</a>  |
+        <a href="site_1.html">Комбинации</a>  |  
+        <a href="site_2.html">ABBA</a> | 
+        <a href="site_3.html">Биномиальные коэффициенты</a> | 
+        <a href="site_4.html">Треугольник Паскаля</a> |
+		<a href="site_5.html">Основные логические операторы</a>  |
+        <a href="site_6.html">Код Хэмминга</a>  |  
+        <a href="site_7.html">Калькулятор энтропии Шеннона</a> | 
+        <a href="site_8.html">Аппроксимация Шеннона</a> | 
+		<a href="site_9.html">Равновесие Нэша</a><br>
+		<a href="site_10.html">Handouts</a><br>
+        </center>
+		
+    <h2>Комбинации</h2>
+    
+    <p>
+        a = <input type="number" id="numA" value="5" min="0">
+    </p>
+    <p>
+        b = <input type="number" id="numB" value="3" min="0">
+    </p>
+    
+    <button onclick="calculate()">Вычислить</button>
+    
+    <hr>
+    
+    <div id="result"></div>
+
+    <script>
+        // Функция факториала
+        function factorial(n) {
+            if (n < 0) return null;
+            if (n === 0) return 1n;
+            let result = 1n;
+            for (let i = 2n; i <= BigInt(n); i++) {
+                result *= i;
+            }
+            return result;
+        }
+
+        // Функция расчёта и вывода
+        function calculate() {
+            const a = parseInt(document.getElementById('numA').value);
+            const b = parseInt(document.getElementById('numB').value);
+            const resultDiv = document.getElementById('result');
+            
+            // Проверка ввода
+            if (isNaN(a) || isNaN(b) || a < 0 || b < 0) {
+                resultDiv.innerHTML = '<b style="color:red;">Ошибка: введите неотрицательные целые числа</b>';
+                return;
+            }
+            
+            // Вычисление факториалов
+            const factA = factorial(a);
+            const factB = factorial(b);
+            
+            if (factA === null || factB === null) {
+                resultDiv.innerHTML = '<b style="color:red;">Ошибка: факториал определён только для неотрицательных чисел</b>';
+                return;
+            }
+            
+            const product = factA * factB;
+            
+            // Вывод результатов
+            resultDiv.innerHTML = 
+                '<b>' + a + '! = ' + factA + '</b><br>' +
+                '<b>' + b + '! = ' + factB + '</b><br>' +
+                '<b style="font-size:20px;color:green;">' + a + '! × ' + b + '! = ' + product + '</b>';
+        }
+    </script>
+</body>
+</html>

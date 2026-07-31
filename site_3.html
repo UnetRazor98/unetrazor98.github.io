@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Биномиальные коэффициенты</title>
+</head>
+<body>
+
+       <center>
+        <a href="index.html">Начальная страница</a>  |
+        <a href="site_1.html">Комбинации</a>  |  
+        <a href="site_2.html">ABBA</a> | 
+        <a href="site_3.html">Биномиальные коэффициенты</a> | 
+        <a href="site_4.html">Треугольник Паскаля</a> |
+		<a href="site_5.html">Основные логические операторы</a>  |
+        <a href="site_6.html">Код Хэмминга</a>  |  
+        <a href="site_7.html">Калькулятор энтропии Шеннона</a> | 
+        <a href="site_8.html">Аппроксимация Шеннона</a> | 
+		<a href="site_9.html">Равновесие Нэша</a><br>
+		<a href="site_10.html">Handouts</a><br>
+        </center>
+
+    <h2>Вычисление биномиального коэффициента C(n, k) = n! / (k! × (n-k)!):</h2>
+    
+    <p>
+        n = <input type="number" id="numN" value="5" min="0">
+    </p>
+    <p>
+        k = <input type="number" id="numK" value="2" min="0">
+    </p>
+    
+    <button onclick="calculate()">Вычислить</button>
+    
+    <hr>
+    
+    <div id="result"></div>
+
+    <script>
+        // Функция факториала
+        function factorial(n) {
+            if (n < 0) return null;
+            if (n === 0) return 1n;
+            let result = 1n;
+            for (let i = 2n; i <= BigInt(n); i++) {
+                result *= i;
+            }
+            return result;
+        }
+
+        // Функция вычисления биномиального коэффициента
+        function binomial(n, k) {
+            if (k < 0 || k > n) return null;
+            
+            // Используем свойство симметрии: C(n,k) = C(n,n-k)
+            // Это уменьшает количество вычислений
+            if (k > n - k) {
+                k = n - k;
+            }
+            
+            let result = 1n;
+            for (let i = 1; i <= k; i++) {
+                result = result * BigInt(n - k + i) / BigInt(i);
+            }
+            return result;
+        }
+
+        // Функция расчёта и вывода
+        function calculate() {
+            const n = parseInt(document.getElementById('numN').value);
+            const k = parseInt(document.getElementById('numK').value);
+            const resultDiv = document.getElementById('result');
+            
+            // Проверка ввода
+            if (isNaN(n) || isNaN(k) || n < 0 || k < 0) {
+                resultDiv.innerHTML = '<b style="color:red;">Ошибка: введите неотрицательные целые числа</b>';
+                return;
+            }
+            
+            if (k > n) {
+                resultDiv.innerHTML = '<b style="color:red;">Ошибка: k не может быть больше n</b>';
+                return;
+            }
+            
+            // Вычисление через факториалы (для наглядности)
+            const factN = factorial(n);
+            const factK = factorial(k);
+            const factNK = factorial(n - k);
+            
+            if (factN === null || factK === null || factNK === null) {
+                resultDiv.innerHTML = '<b style="color:red;">Ошибка: факториал определён только для неотрицательных чисел</b>';
+                return;
+            }
+            
+            // Вычисление через факториалы
+            const denominator = factK * factNK;
+            const resultFactorials = factN / denominator;
+            
+            // Вычисление оптимизированным способом
+            const resultOptimized = binomial(n, k);
+            
+            // Вывод результатов
+            let output = '';
+            output += '<b>' + n + '! = ' + factN + '</b><br>';
+            output += '<b>' + k + '! = ' + factK + '</b><br>';
+            output += '<b>(' + n + '-' + k + ')! = ' + (n-k) + '! = ' + factNK + '</b><br>';
+            output += '<b>' + k + '! × ' + (n-k) + '! = ' + denominator + '</b><br>';
+            output += '<hr>';
+            output += '<b style="font-size:20px;color:green;">C(' + n + ', ' + k + ') = ' + resultFactorials + '</b>';
+            
+            // Проверка, что оба метода дали одинаковый результат
+            if (resultFactorials !== resultOptimized) {
+                output += '<br><span style="color:orange;">(предупреждение: методы дали разные результаты)</span>';
+            }
+            
+            // Дополнительная информация
+            output += '<br><br><b>Дополнительно:</b><br>';
+            output += 'C(' + n + ', 0) = 1<br>';
+            output += 'C(' + n + ', ' + n + ') = 1<br>';
+            
+            // Показываем все коэффициенты для данного n
+            output += '<br><b>Все коэффициенты для n=' + n + ':</b><br>';
+            let row = '';
+            for (let i = 0; i <= n; i++) {
+                const coeff = binomial(n, i);
+                row += coeff + ' ';
+            }
+            output += row;
+            
+            resultDiv.innerHTML = output;
+        }
+    </script>
+</body>
+</html>

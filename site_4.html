@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Треугольник Паскаля</title>
+</head>
+<body>
+
+       <center>
+        <a href="index.html">Начальная страница</a>  |
+        <a href="site_1.html">Комбинации</a>  |  
+        <a href="site_2.html">ABBA</a> | 
+        <a href="site_3.html">Биномиальные коэффициенты</a> | 
+        <a href="site_4.html">Треугольник Паскаля</a> |
+		<a href="site_5.html">Основные логические операторы</a>  |
+        <a href="site_6.html">Код Хэмминга</a>  |  
+        <a href="site_7.html">Калькулятор энтропии Шеннона</a> | 
+        <a href="site_8.html">Аппроксимация Шеннона</a> | 
+		<a href="site_9.html">Равновесие Нэша</a><br>
+		<a href="site_10.html">Handouts</a><br>
+        </center>
+
+    <h2>Треугольник Паскаля</h2>
+    
+    <p>
+        Количество строк: <input type="number" id="rowsInput" value="10" min="1">
+        <button onclick="buildPascalTriangle()">Построить</button>
+        <button onclick="clearTriangle()">Очистить</button>
+    </p>
+    
+    <hr>
+    
+    <div id="error" style="color:red;"></div>
+    <div id="triangle"></div>
+    <div id="info"></div>
+
+    <script>
+        // Функция вычисления биномиального коэффициента
+        function binomial(n, k) {
+            if (k < 0 || k > n) return 0n;
+            if (k === 0 || k === n) return 1n;
+            
+            if (k > n - k) {
+                k = n - k;
+            }
+            
+            let result = 1n;
+            for (let i = 1; i <= k; i++) {
+                result = result * BigInt(n - k + i) / BigInt(i);
+            }
+            return result;
+        }
+
+        // Функция построения треугольника
+        function buildPascalTriangle() {
+            const rowsInput = document.getElementById('rowsInput');
+            const triangleDiv = document.getElementById('triangle');
+            const errorDiv = document.getElementById('error');
+            const infoDiv = document.getElementById('info');
+            
+            errorDiv.textContent = '';
+            triangleDiv.innerHTML = '';
+            
+            let numRows = parseInt(rowsInput.value);
+            
+            if (isNaN(numRows) || numRows < 1) {
+                errorDiv.textContent = 'Ошибка: введите положительное целое число';
+                return;
+            }
+            
+            if (numRows > 30) {
+                errorDiv.textContent = 'Предупреждение: большое количество строк, числа могут быть очень большими';
+            }
+            
+            // Строим треугольник
+            let output = '';
+            let maxNumber = 0n;
+            
+            for (let n = 0; n < numRows; n++) {
+                // Отступы для центрирования
+                let spaces = '';
+                for (let s = 0; s < (numRows - n - 1) * 2; s++) {
+                    spaces += '&nbsp;';
+                }
+                
+                output += spaces;
+                
+                for (let k = 0; k <= n; k++) {
+                    const value = binomial(n, k);
+                    if (value > maxNumber) {
+                        maxNumber = value;
+                    }
+                    output += value + '&nbsp;&nbsp;';
+                }
+                output += '<br>';
+            }
+            
+            triangleDiv.innerHTML = output;
+            
+            // Информация
+            infoDiv.innerHTML = 
+                '<br><b>Информация:</b><br>' +
+                'Строк: ' + numRows + '<br>' +
+                'Максимальное число: ' + maxNumber + '<br>' +
+                'Всего чисел: ' + (numRows * (numRows + 1) / 2) + '<br>' +
+                'Сумма в последней строке: 2^' + (numRows-1) + ' = ' + (1n << BigInt(numRows-1));
+        }
+
+        // Функция очистки
+        function clearTriangle() {
+            document.getElementById('triangle').innerHTML = '';
+            document.getElementById('error').textContent = '';
+            document.getElementById('info').innerHTML = '';
+        }
+
+        // Автоматическое построение при загрузке
+        window.onload = function() {
+            buildPascalTriangle();
+        };
+
+        // Построение при нажатии Enter
+        document.getElementById('rowsInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                buildPascalTriangle();
+            }
+        });
+    </script>
+</body>
+</html>

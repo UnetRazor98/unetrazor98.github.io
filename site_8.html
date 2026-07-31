@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Аппроксимация Шеннона</title>
+</head>
+<body>
+
+       <center>
+        <a href="index.html">Начальная страница</a>  |
+        <a href="site_1.html">Комбинации</a>  |  
+        <a href="site_2.html">ABBA</a> | 
+        <a href="site_3.html">Биномиальные коэффициенты</a> | 
+        <a href="site_4.html">Треугольник Паскаля</a> |
+		<a href="site_5.html">Основные логические операторы</a>  |
+        <a href="site_6.html">Код Хэмминга</a>  |  
+        <a href="site_7.html">Калькулятор энтропии Шеннона</a> | 
+        <a href="site_8.html">Аппроксимация Шеннона</a> | 
+		<a href="site_9.html">Равновесие Нэша</a><br>
+		<a href="site_10.html">Handouts</a><br>
+        </center>
+
+<h2>Аппроксимации текста по Шеннону</h2>
+
+<h3>Введите текст:</h3>
+<textarea id="inputText" rows="4" cols="60">mamma mia here i go again my my how can i resist you</textarea>
+<br><br>
+
+<button onclick="calculate()">Рассчитать</button>
+<button onclick="generateZeroOrder()">Zero-order (случайные)</button>
+<button onclick="generateFirstOrder()">First-order (по частоте)</button>
+<button onclick="shuffleText()">Перемешать буквы</button>
+
+<h3>Статистика:</h3>
+<p>Количество символов: <span id="totalChars">0</span></p>
+<p>Количество букв: <span id="letterCount">0</span></p>
+<p>Количество слов: <span id="wordCount">0</span></p>
+<p>Уникальных букв: <span id="uniqueChars">0</span></p>
+
+<h3>Частота букв:</h3>
+<div id="frequency"></div>
+
+<h3>Аппроксимация:</h3>
+<p id="approximation"></p>
+
+<h3>Информация:</h3>
+<p>Энтропия на символ: <span id="entropy">0</span> бит</p>
+<p>Общая информация: <span id="totalInfo">0</span> бит</p>
+
+<script>
+function calculate() {
+    var text = document.getElementById('inputText').value;
+    
+    // Считаем символы
+    var totalChars = text.length;
+    document.getElementById('totalChars').innerText = totalChars;
+    
+    // Считаем буквы (только a-z)
+    var letters = text.toLowerCase().match(/[a-z]/g);
+    var letterCount = letters ? letters.length : 0;
+    document.getElementById('letterCount').innerText = letterCount;
+    
+    // Считаем слова
+    var words = text.trim().split(/\s+/).filter(function(w) { return w.length > 0; });
+    document.getElementById('wordCount').innerText = words.length;
+    
+    // Частота букв
+    var freq = {};
+    var uniqueCount = 0;
+    if (letters) {
+        for (var i = 0; i < letters.length; i++) {
+            var c = letters[i];
+            if (freq[c]) {
+                freq[c]++;
+            } else {
+                freq[c] = 1;
+                uniqueCount++;
+            }
+        }
+    }
+    document.getElementById('uniqueChars').innerText = uniqueCount;
+    
+    // Показываем частоту
+    var freqHTML = '';
+    for (var c in freq) {
+        var probability = (freq[c] / letterCount * 100).toFixed(1);
+        freqHTML += c + ': ' + freq[c] + ' (' + probability + '%)<br>';
+    }
+    document.getElementById('frequency').innerHTML = freqHTML;
+    
+    // Рассчитываем энтропию
+    var entropy = 0;
+    for (var c in freq) {
+        var p = freq[c] / letterCount;
+        entropy -= p * Math.log2(p);
+    }
+    document.getElementById('entropy').innerText = entropy.toFixed(3);
+    document.getElementById('totalInfo').innerText = (entropy * letterCount).toFixed(2);
+}
+
+function generateZeroOrder() {
+    var text = document.getElementById('inputText').value;
+    var letters = 'abcdefghijklmnopqrstuvwxyz';
+    var result = '';
+    
+    for (var i = 0; i < text.length; i++) {
+        var c = text[i];
+        if (c.match(/[a-zA-Z]/)) {
+            // Сохраняем регистр
+            var randomChar = letters[Math.floor(Math.random() * letters.length)];
+            if (c === c.toUpperCase()) {
+                result += randomChar.toUpperCase();
+            } else {
+                result += randomChar;
+            }
+        } else {
+            // Пробелы и знаки препинания оставляем
+            result += c;
+        }
+    }
+    
+    document.getElementById('approximation').innerText = result;
+}
+
+function generateFirstOrder() {
+    var text = document.getElementById('inputText').value.toLowerCase();
+    var letters = text.match(/[a-z]/g);
+    
+    if (!letters || letters.length === 0) {
+        document.getElementById('approximation').innerText = 'Введите текст с буквами';
+        return;
+    }
+    
+    // Считаем частоту букв в исходном тексте
+    var freq = {};
+    for (var i = 0; i < letters.length; i++) {
+        var c = letters[i];
+        freq[c] = (freq[c] || 0) + 1;
+    }
+    
+    // Создаем массив букв с учетом частоты
+    var letterPool = [];
+    for (var c in freq) {
+        for (var j = 0; j < freq[c]; j++) {
+            letterPool.push(c);
+        }
+    }
+    
+    // Перемешиваем пул
+    letterPool.sort(function() { return Math.random() - 0.5; });
+    
+    // Генерируем текст
+    var result = '';
+    var poolIndex = 0;
+    for (var i = 0; i < text.length; i++) {
+        var c = text[i];
+        if (c.match(/[a-z]/)) {
+            result += letterPool[poolIndex % letterPool.length];
+            poolIndex++;
+        } else {
+            result += c;
+        }
+    }
+    
+    document.getElementById('approximation').innerText = result;
+}
+
+function shuffleText() {
+    var text = document.getElementById('inputText').value;
+    var letters = text.match(/[a-zA-Z]/g);
+    
+    if (!letters || letters.length === 0) {
+        document.getElementById('approximation').innerText = 'Введите текст с буквами';
+        return;
+    }
+    
+    // Перемешиваем буквы
+    letters.sort(function() { return Math.random() - 0.5; });
+    
+    // Вставляем обратно, сохраняя структуру
+    var result = '';
+    var letterIndex = 0;
+    for (var i = 0; i < text.length; i++) {
+        var c = text[i];
+        if (c.match(/[a-zA-Z]/)) {
+            result += letters[letterIndex];
+            letterIndex++;
+        } else {
+            result += c;
+        }
+    }
+    
+    document.getElementById('approximation').innerText = result;
+}
+
+// Автоматический расчет при загрузке
+window.onload = function() {
+    calculate();
+};
+</script>
+
+</body>
+</html>

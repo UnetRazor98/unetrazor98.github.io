@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Калькулятор энтропии Шеннона</title>
+</head>
+<body>
+
+       <center>
+        <a href="index.html">Начальная страница</a>  |
+        <a href="site_1.html">Комбинации</a>  |  
+        <a href="site_2.html">ABBA</a> | 
+        <a href="site_3.html">Биномиальные коэффициенты</a> | 
+        <a href="site_4.html">Треугольник Паскаля</a> |
+		<a href="site_5.html">Основные логические операторы</a>  |
+        <a href="site_6.html">Код Хэмминга</a>  |  
+        <a href="site_7.html">Калькулятор энтропии Шеннона</a> | 
+        <a href="site_8.html">Аппроксимация Шеннона</a> | 
+		<a href="site_9.html">Равновесие Нэша</a><br>
+		<a href="site_10.html">Handouts</a><br>
+        </center>
+
+<h2>Калькулятор энтропии Шеннона</h2>
+
+<p>Формула: S(x) = Σ p(i) · log₂(1/p(i))</p>
+
+<p>Введите вероятности в процентах (сумма должна быть 100%):</p>
+
+<label>p(1) = <input type="number" id="p1" value="50" step="0.1"> %</label><br><br>
+<label>p(2) = <input type="number" id="p2" value="25" step="0.1"> %</label><br><br>
+<label>p(3) = <input type="number" id="p3" value="12.5" step="0.1"> %</label><br><br>
+<label>p(4) = <input type="number" id="p4" value="12.5" step="0.1"> %</label><br><br>
+
+<button onclick="calculate()">Рассчитать H(X)</button>
+
+<h3 id="result"></h3>
+
+<script>
+function calculate() {
+    var values = [];
+    for (var i = 1; i <= 4; i++) {
+        var v = parseFloat(document.getElementById('p' + i).value);
+        if (isNaN(v) || v < 0) {
+            document.getElementById('result').innerText = 'Ошибка: введите неотрицательные числа';
+            return;
+        }
+        values.push(v);
+    }
+
+    var sum = 0;
+    for (var i = 0; i < values.length; i++) {
+        sum += values[i];
+    }
+
+    if (Math.abs(sum - 100) > 0.01) {
+        document.getElementById('result').innerText =
+            'Ошибка: сумма вероятностей должна быть 100% (сейчас ' + sum.toFixed(2) + '%)';
+        return;
+    }
+
+    var entropy = 0;
+    for (var i = 0; i < values.length; i++) {
+        var p = values[i] / 100;
+        if (p > 0) {
+            entropy += p * Math.log2(1 / p);
+        }
+    }
+
+    document.getElementById('result').innerText = 'H(X) = ' + entropy;
+}
+</script>
+
+</body>
+</html>
